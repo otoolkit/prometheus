@@ -1,0 +1,14 @@
+# prometheustoolbox 配置样例。
+# 复制成 config 后修改；取值优先级：显式参数 > 环境变量 > 本文件 > 内置默认值。
+
+# ---- 目录 ----
+# PRTB_INSTANCE_DIR=$HOME/.prometheustoolbox/instances
+# PRTB_BACKUP_DIR=$HOME/.local/share/prometheustoolbox/backups
+# PRTB_COLLECT_DIR=$HOME/.local/share/prometheustoolbox/collect
+# PRTB_LOG_DIR=$HOME/.local/share/prometheustoolbox/logs
+
+# ---- 客户端 ----
+# PRTB_CLIENT=curl
+
+# ---- 操作留痕 ----
+# PRTB_LOG_KEEP_DAYS=30
