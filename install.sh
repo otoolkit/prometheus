@@ -6,7 +6,7 @@
 #   本地（离线，克隆/拷贝仓库后）：
 #     ./install.sh
 #   在线一键（拉最新 Release，校验 SHA256 后安装）：
-#     curl -fsSL https://raw.githubusercontent.com/otoolkit/prometheustoolbox/main/install.sh | bash
+#     curl -fsSL https://raw.githubusercontent.com/otoolkit/prometheus/main/install.sh | bash
 #
 # 选项：
 #   --prefix DIR     安装位置（默认 ~/.local/share/prometheustoolbox）
@@ -21,7 +21,7 @@
 set -euo pipefail
 
 NAME="prometheustoolbox"
-REPO="otoolkit/prometheustoolbox"
+REPO="otoolkit/prometheus"
 PREFIX="${HOME}/.local/share/${NAME}"
 LINK_DIR="${HOME}/.local/bin"
 ASSUME_YES=0
