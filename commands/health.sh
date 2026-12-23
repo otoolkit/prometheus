@@ -13,7 +13,7 @@ cmd_health() {
   if [ "$__json" = "1" ]; then PRTB_CHECK_QUIET=1; export PRTB_CHECK_QUIET; fi
   prometheus_check_begin "Prometheus 健康巡检"
   if [ -n "${SHELLKIT_ROOT:-}" ] && [ -r "$SHELLKIT_ROOT/lib/bootstrap.sh" ]; then prometheus_check_ok "shellkit 已加载: ${SHELLKIT_ROOT}"; else prometheus_check_fail "shellkit 未加载"; fi
-  if [ -f "$APP_ROOT/VERSION" ]; then prometheus_check_ok "工程版本文件存在: $(tr -d '[:space:]' <"$APP_ROOT/VERSION" 2>/dev/null || printf '?')"; else prometheus_check_fail "缺少 VERSION 文件"; fi
+  if [ -f "${PRTB_ROOT:-$APP_ROOT}/VERSION" ]; then prometheus_check_ok "工程版本文件存在: $(tr -d '[:space:]' <"${PRTB_ROOT:-$APP_ROOT}/VERSION" 2>/dev/null || printf '?')"; else prometheus_check_fail "缺少 VERSION 文件"; fi
   __h_dir=$(prometheus_instance_dir) || __h_dir=""
   if [ -d "$__h_dir" ]; then __h_count=$(find "$__h_dir" -maxdepth 1 -name '*.conf' 2>/dev/null | prometheus_count_lines); fi
   if [ "$__h_count" -gt 0 ]; then prometheus_check_ok "已注册实例配置: ${__h_count} 个"; else prometheus_check_skip "尚未注册实例（prometheustoolbox instance add NAME）"; fi
