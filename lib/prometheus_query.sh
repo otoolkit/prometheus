@@ -82,3 +82,26 @@ prometheus_redact_yaml() {
     }
   '
 }
+
+# prometheus_http_post URL —— POST Prometheus API（凭证传递方式同 GET）
+prometheus_http_post() {
+  local __url=${1:-} __bin="" __cfg="" __token="" __out="" __rc=0
+  [ -n "$__url" ] || return "$SK_USAGE"
+  __bin=$(prometheus_which "$(prometheus_conf PRTB_CLIENT curl)") || { log_error "缺少工具: curl"; return "$SK_PRECOND"; }
+  if [ -n "${PRTB_I_CRED:-}" ]; then
+    [ -r "$PRTB_I_CRED" ] || { log_error "凭证文件不可读: $PRTB_I_CRED"; return "$SK_PRECOND"; }
+    __token=$(head -n 1 "$PRTB_I_CRED" 2>/dev/null | tr -d '\r\n')
+  fi
+  if [ -n "$__token" ]; then
+    __cfg=$(mktemp "${TMPDIR:-/tmp}/prtb-curl.XXXXXX") || return "$SK_ERR"
+    chmod 600 "$__cfg"
+    printf 'header = "Authorization: Bearer %s"\n' "$__token" >"$__cfg"
+    __out=$(run_timeout "${PRTB_QUERY_TIMEOUT:-10}" "$__bin" -fsS --max-time 8 -X POST --config "$__cfg" "$__url" 2>/dev/null) || __rc=$?
+    rm -f "$__cfg"
+  else
+    __out=$(run_timeout "${PRTB_QUERY_TIMEOUT:-10}" "$__bin" -fsS --max-time 8 -X POST "$__url" 2>/dev/null) || __rc=$?
+  fi
+  [ "$__rc" -eq 0 ] || { log_error "Prometheus POST 请求失败: $__url（rc=$__rc）"; return "$SK_NET"; }
+  printf '%s' "$__out"
+  return 0
+}

@@ -79,6 +79,8 @@ prometheustoolbox targets --json
 prometheustoolbox rules --json
 prometheustoolbox alerts --json
 prometheustoolbox tsdb --json
+prometheustoolbox audit --json
+prometheustoolbox check /etc/prometheus/prometheus.yml
 EOF
       ;;
     related)

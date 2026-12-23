@@ -64,6 +64,9 @@ TSDB 基数	prometheustoolbox tsdb --json	head 统计与高基数指标
 参数配置	prometheustoolbox flags --json / config --json	自动脱敏
 标签清单	prometheustoolbox labels --json	标签名称
 生态联动	prometheustoolbox related --json	grafana/k8s/etcd/linux/deps
+配置校验	prometheustoolbox check FILE [--rules]	promtool 校验配置/规则
+TSDB 快照	prometheustoolbox snapshot --apply --yes	默认演练；需显式 --yes
+规则审计	prometheustoolbox audit --json	firing/pending/unhealthy/missing_severity
 EOF
   return 0
 }

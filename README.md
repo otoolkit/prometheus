@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 Prometheus 运维工具箱。
 
-> 当前版本 **0.2.0**：新增 Prometheus HTTP API 领域命令（status/targets/rules/alerts/tsdb/flags/config/labels），支持 Bearer 凭证安全请求、敏感信息脱敏与 OToolkit 生态联动。
+> 当前版本 **0.3.0**：在 0.2.0 只读 API 诊断基础上新增 promtool 配置/规则校验（check）、TSDB 快照保护（snapshot）与告警规则审计（audit）。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -33,6 +33,11 @@
     ./bin/prometheustoolbox labels --json
     ./bin/prometheustoolbox related --json
 
+    ./bin/prometheustoolbox check /etc/prometheus/prometheus.yml
+    ./bin/prometheustoolbox check rules.yml --rules --json
+    ./bin/prometheustoolbox snapshot --apply --yes
+    ./bin/prometheustoolbox audit --json
+
 ## 命令
 
 | 命令 | 说明 |
@@ -55,6 +60,9 @@
 | `config [-i NAME] [--json]` | 运行配置 YAML（敏感字段脱敏） |
 | `labels [-i NAME] [--json]` | 标签名称清单 |
 | `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
+| `check FILE [--rules] [--json]` | 使用 promtool 校验配置或规则文件 |
+| `snapshot [-i NAME] [--apply --yes] [--json]` | 触发 TSDB 快照（默认演练） |
+| `audit [-i NAME] [--json]` | 告警规则健康与标签审计（只读） |
 | `extend` | 扩展管理（list/path/new/doc） |
 | `embed` | 嵌出基础库到其他工程（to DIR / api） |
 | `api` | 打印公开 API |
@@ -65,6 +73,7 @@
 - 若配置了实例凭证文件，第一行作为 Bearer Token，通过 `curl --config` 临时文件（600 权限，用后删除）传递，不出现在命令行参数与日志中。
 - `flags` 对 password/secret/token/key 字段统一脱敏为 `***`；`config` 对 YAML 中 password/secret/token/bearer 行脱敏。
 - 依赖 `jq` 解析 JSON；工具查找顺序遵循 deps 约定：`$OTOOLKIT_DEPS_DIR/bin` → `<home>/deps/bin` → `PRTB_DEPS_DIR/bin` → `PATH`。
+- `check` 使用 `promtool`（可由 deps 提供），文件不可读返回 3、校验失败返回 1；`snapshot` 默认演练，`--apply` 必须同时 `--yes` 才会 POST 管理员快照接口。
 
 ## 与 OToolkit 生态联动
 
@@ -77,7 +86,8 @@
 1. 健康巡检：`status --json` 看版本与健康，`targets --json` 找 down 的抓取目标。
 2. 告警排查：`alerts --json` 查看当前活动告警，`rules --json` 定位规则组状态。
 3. 容量与配置：`tsdb --json` 看 head 序列/样本与高基数指标，`flags`/`config --json` 核查启动参数与配置（自动脱敏）。
-4. 生态联动：`related --json` 给出 grafana/k8s/etcd/linux/deps 联动建议。
+4. 配置与审计：`check` 校验本地配置/规则，`audit --json` 统计告警规则 firing/pending/unhealthy/missing_severity；`snapshot --apply --yes` 触发 TSDB 快照。
+5. 生态联动：`related --json` 给出 grafana/k8s/etcd/linux/deps 联动建议。
 
 ## 实例配置
 
