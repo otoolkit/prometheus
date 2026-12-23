@@ -28,6 +28,7 @@ if ! load_shellkit "$PRTB_ROOT" "$PRTB_HOME"; then
 fi
 
 . "$PRTB_ROOT/lib/prometheus.sh"
+. "$PRTB_ROOT/lib/prometheus_query.sh"
 . "$PRTB_ROOT/lib/registry.sh"
 
 if ! declare -F _t >/dev/null 2>&1; then

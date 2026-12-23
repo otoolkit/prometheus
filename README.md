@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 Prometheus 运维工具箱。
 
-> 当前版本 **0.1.0（骨架）**：公共工程骨架、实例配置、基础巡检/探测、扩展与嵌入接口已就绪。
+> 当前版本 **0.2.0**：新增 Prometheus HTTP API 领域命令（status/targets/rules/alerts/tsdb/flags/config/labels），支持 Bearer 凭证安全请求、敏感信息脱敏与 OToolkit 生态联动。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -23,6 +23,16 @@
     ./bin/prometheustoolbox info
     ./bin/prometheustoolbox ping
 
+    ./bin/prometheustoolbox status --json
+    ./bin/prometheustoolbox targets --json
+    ./bin/prometheustoolbox rules --json
+    ./bin/prometheustoolbox alerts --json
+    ./bin/prometheustoolbox tsdb --json
+    ./bin/prometheustoolbox flags --json
+    ./bin/prometheustoolbox config --json
+    ./bin/prometheustoolbox labels --json
+    ./bin/prometheustoolbox related --json
+
 ## 命令
 
 | 命令 | 说明 |
@@ -36,9 +46,38 @@
 | `info [-i NAME]` | 工具箱与实例概况（只读） |
 | `ping [-i NAME]` | 实例连通性/可用性探测 |
 | `health [scope] [--json]` | 基础健康巡检（退出码 1 表示有 FAIL） |
+| `status [-i NAME] [--json]` | 健康检查与版本信息（只读） |
+| `targets [-i NAME] [--json]` | 抓取目标与健康状态 |
+| `rules [-i NAME] [--json]` | 告警规则组与状态 |
+| `alerts [-i NAME] [--json]` | 当前活动告警 |
+| `tsdb [-i NAME] [--json]` | TSDB head 统计 |
+| `flags [-i NAME] [--json]` | 启动参数（敏感字段脱敏） |
+| `config [-i NAME] [--json]` | 运行配置 YAML（敏感字段脱敏） |
+| `labels [-i NAME] [--json]` | 标签名称清单 |
+| `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
 | `extend` | 扩展管理（list/path/new/doc） |
 | `embed` | 嵌出基础库到其他工程（to DIR / api） |
 | `api` | 打印公开 API |
+
+## 安全约定
+
+- 新命令均为只读 HTTP API 查询；`status` 访问 `/-/healthy` 与 buildinfo，其余读取 Prometheus HTTP API。
+- 若配置了实例凭证文件，第一行作为 Bearer Token，通过 `curl --config` 临时文件（600 权限，用后删除）传递，不出现在命令行参数与日志中。
+- `flags` 对 password/secret/token/key 字段统一脱敏为 `***`；`config` 对 YAML 中 password/secret/token/bearer 行脱敏。
+- 依赖 `jq` 解析 JSON；工具查找顺序遵循 deps 约定：`$OTOOLKIT_DEPS_DIR/bin` → `<home>/deps/bin` → `PRTB_DEPS_DIR/bin` → `PATH`。
+
+## 与 OToolkit 生态联动
+
+- 离线依赖：`otoolkit/deps` v0.1.0 提供 `promtool` 及 `jq`/`curl` 基础工具；设置 `OTOOLKIT_DEPS_DIR` 后可被优先发现。
+- 相关工具箱：`grafana`（告警与看板展示）、`k8s`（集群目标）、`etcd`（etcd 监控）、`linux`（宿主机巡检）；运行 `prometheustoolbox related --json` 查看安装状态。
+- 跨项目文档：[工具箱矩阵](https://otoolkit.github.io/toolboxes/) · [离线使用指南](https://otoolkit.github.io/usage/) · [AI 指南](https://otoolkit.github.io/ai-guide/)。
+
+## 典型使用场景
+
+1. 健康巡检：`status --json` 看版本与健康，`targets --json` 找 down 的抓取目标。
+2. 告警排查：`alerts --json` 查看当前活动告警，`rules --json` 定位规则组状态。
+3. 容量与配置：`tsdb --json` 看 head 序列/样本与高基数指标，`flags`/`config --json` 核查启动参数与配置（自动脱敏）。
+4. 生态联动：`related --json` 给出 grafana/k8s/etcd/linux/deps 联动建议。
 
 ## 实例配置
 
@@ -59,6 +98,7 @@
     bin/prometheustoolbox             入口
     lib/bootstrap.sh       基础层入口（embed / use_toolbox 引用这一层）
     lib/prometheus.sh        领域 API（prometheus_*）
+    lib/prometheus_query.sh  领域查询辅助层（实例装载/安全请求/YAML 脱敏）
     lib/registry.sh        命令元数据（prtb_cmd）
     lib/app.sh             应用装配层
     lib/interactive.sh     交互菜单 + REPL

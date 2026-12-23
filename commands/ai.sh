@@ -57,6 +57,13 @@ ai_recipes() {
 连通性探测	prometheustoolbox ping -i prod-prom	请求 /-/healthy
 实例校验	prometheustoolbox instance validate prod-prom	检查必填字段
 离线速查	prometheustoolbox cheat show tsdb	输出 TSDB 状态查询命令
+状态总览	prometheustoolbox status --json	健康与版本
+抓取目标	prometheustoolbox targets --json	目标健康与错误
+规则告警	prometheustoolbox rules --json / alerts --json	规则组与活动告警
+TSDB 基数	prometheustoolbox tsdb --json	head 统计与高基数指标
+参数配置	prometheustoolbox flags --json / config --json	自动脱敏
+标签清单	prometheustoolbox labels --json	标签名称
+生态联动	prometheustoolbox related --json	grafana/k8s/etcd/linux/deps
 EOF
   return 0
 }

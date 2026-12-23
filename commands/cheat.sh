@@ -31,6 +31,8 @@ rules      规则与告警
 tsdb       存储与基数
 config     配置校验
 backup     快照备份
+ops        工具箱只读巡检命令
+related    OToolkit 生态联动
 EOF
   return 0
 }
@@ -70,8 +72,23 @@ curl -XPOST http://127.0.0.1:9090/api/v1/admin/tsdb/snapshot
 curl -s http://127.0.0.1:9090/api/v1/status/flags
 EOF
       ;;
+    ops)
+      cat <<'EOF'
+prometheustoolbox status --json
+prometheustoolbox targets --json
+prometheustoolbox rules --json
+prometheustoolbox alerts --json
+prometheustoolbox tsdb --json
+EOF
+      ;;
+    related)
+      cat <<'EOF'
+prometheustoolbox related --json
+prometheustoolbox related
+EOF
+      ;;
     *)
-      prometheus_suggest_action "$__topic" targets rules tsdb config backup
+      prometheus_suggest_action "$__topic" targets rules tsdb config backup ops related
       return "$SK_USAGE"
       ;;
   esac
