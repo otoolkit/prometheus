@@ -594,7 +594,7 @@ prometheus_check_end() {
 prometheus_check_summary_json() { printf '{"toolbox":"prometheustoolbox","title":"%s","ok":%s,"warn":%s,"fail":%s,"skip":%s}\n' "$(prometheus_json_escape "${PRTB_CHK_TITLE:-}")" "${PRTB_CHK_OK:-0}" "${PRTB_CHK_WARN:-0}" "${PRTB_CHK_FAIL:-0}" "${PRTB_CHK_SKIP:-0}"; }
 # ---------- 领域专属 API ----------
 
-prometheus_client_bin() { local __b=""; __b=$(prometheus_conf PRTB_CLIENT "curl"); printf '%s\n' "$__b"; }
+prometheus_client_bin() { local __want="" __b=""; __want=$(prometheus_conf PRTB_CLIENT "curl"); __b=$(prometheus_which "$__want" 2>/dev/null) || __b="$__want"; printf '%s\n' "$__b"; }
 prometheus_client_available() { local __b=""; __b=$(prometheus_client_bin); os_has_cmd "$__b"; }
 prometheus_client_info() { local __b="" __l=""; __b=$(prometheus_client_bin); if ! os_has_cmd "$__b"; then printf 'client: %s (missing)\n' "$__b"; return 1; fi; __l=$(prometheus_tool_version "$__b"); printf 'client: %s\n' "$__l"; }
 prometheus_ping_instance() {
