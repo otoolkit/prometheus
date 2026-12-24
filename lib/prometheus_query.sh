@@ -56,7 +56,7 @@ prometheus_http_get() {
   else
     __out=$(run_timeout "${PRTB_QUERY_TIMEOUT:-10}" "$__bin" -fsS --max-time 8 "$__url" 2>/dev/null) || __rc=$?
   fi
-  [ "$__rc" -eq 0 ] || { log_error "Prometheus 请求失败: $__url（rc=$__rc）"; return "$SK_NET"; }
+  [ "$__rc" -eq 0 ] || { log_error "Prometheus 请求失败: ${__url}（rc=${__rc}）"; return "$SK_NET"; }
   printf '%s' "$__out"
   return 0
 }
@@ -101,7 +101,7 @@ prometheus_http_post() {
   else
     __out=$(run_timeout "${PRTB_QUERY_TIMEOUT:-10}" "$__bin" -fsS --max-time 8 -X POST "$__url" 2>/dev/null) || __rc=$?
   fi
-  [ "$__rc" -eq 0 ] || { log_error "Prometheus POST 请求失败: $__url（rc=$__rc）"; return "$SK_NET"; }
+  [ "$__rc" -eq 0 ] || { log_error "Prometheus POST 请求失败: ${__url}（rc=${__rc}）"; return "$SK_NET"; }
   printf '%s' "$__out"
   return 0
 }

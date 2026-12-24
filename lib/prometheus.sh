@@ -607,5 +607,5 @@ prometheus_ping_instance() {
   __b=$(prometheus_client_bin); os_has_cmd "$__b" || { log_error "缺少客户端: $__b"; return "$SK_PRECOND"; }
   run_timeout 5 "$__b" -fsS --max-time 5 "${__url}/-/healthy" >/dev/null 2>&1 || __rc=$?
   if [ "$__rc" -eq 0 ]; then log_ok "Prometheus 健康接口可访问: $__n"; return 0; fi
-  log_error "Prometheus 探测失败: $__n（rc=$__rc）"; return "$SK_NET"
+  log_error "Prometheus 探测失败: ${__n}（rc=${__rc}）"; return "$SK_NET"
 }
