@@ -91,6 +91,9 @@ prometheus_http_post() {
   if [ -n "${PRTB_I_CRED:-}" ]; then
     [ -r "$PRTB_I_CRED" ] || { log_error "凭证文件不可读: $PRTB_I_CRED"; return "$SK_PRECOND"; }
     __token=$(head -n 1 "$PRTB_I_CRED" 2>/dev/null | tr -d '\r\n')
+    case "$__token" in
+      '' | *\"* | *$'\n'*) log_error "凭证文件格式无效"; return "$SK_PRECOND" ;;
+    esac
   fi
   if [ -n "$__token" ]; then
     __cfg=$(mktemp "${TMPDIR:-/tmp}/prtb-curl.XXXXXX") || return "$SK_ERR"

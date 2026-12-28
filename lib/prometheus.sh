@@ -598,14 +598,13 @@ prometheus_client_bin() { local __want="" __b=""; __want=$(prometheus_conf PRTB_
 prometheus_client_available() { local __b=""; __b=$(prometheus_client_bin); os_has_cmd "$__b"; }
 prometheus_client_info() { local __b="" __l=""; __b=$(prometheus_client_bin); if ! os_has_cmd "$__b"; then printf 'client: %s (missing)\n' "$__b"; return 1; fi; __l=$(prometheus_tool_version "$__b"); printf 'client: %s\n' "$__l"; }
 prometheus_ping_instance() {
-  local __n=${1:-} __f="" __url="" __b="" __rc=0
+  local __n=${1:-} __rc=0
   [ -n "$__n" ] || return "$SK_USAGE"
-  __f=$(prometheus_instance_file "$__n") || { log_error "实例名非法: $__n"; return "$SK_USAGE"; }
-  [ -r "$__f" ] || { log_error "实例不存在: $__n"; return "$SK_PRECOND"; }
-  __url=$(prometheus_profile_get "$__f" PRTB_URL "http://127.0.0.1:9090")
-  __url=${__url%/}
-  __b=$(prometheus_client_bin); os_has_cmd "$__b" || { log_error "缺少客户端: $__b"; return "$SK_PRECOND"; }
-  run_timeout 5 "$__b" -fsS --max-time 5 "${__url}/-/healthy" >/dev/null 2>&1 || __rc=$?
+  prometheus_instance_load "$__n" || return $?
+  # 走 prometheus_http_get：带凭证文件时同样用 curl --config 传 Bearer
+  # （鉴权反代后的 /-/healthy 也需要认证；旧实现裸 curl 会把健康实例误判失败）。
+  prometheus_http_get "${PRTB_I_URL}/-/healthy" >/dev/null 2>&1 || __rc=$?
   if [ "$__rc" -eq 0 ]; then log_ok "Prometheus 健康接口可访问: $__n"; return 0; fi
-  log_error "Prometheus 探测失败: ${__n}（rc=${__rc}）"; return "$SK_NET"
+  log_error "Prometheus 探测失败: ${__n}（rc=${__rc}）"
+  return "$__rc"
 }
